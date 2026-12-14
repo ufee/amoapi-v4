@@ -50,7 +50,7 @@ class Links extends Entities
 		$ids_by_catalog = [];
 		foreach($links as $link) {
 			$metadata = (array)$link->metadata;
-			if (empty($metadata['catalog_id']) || !static::isLoadableId($link->to_entity_id)) {
+			if (empty($metadata['catalog_id']) || !static::isCurrentLink($link->to_entity_id)) {
 				continue;
 			}
 			$ids_by_catalog[$metadata['catalog_id']][]= $link->to_entity_id;
@@ -82,7 +82,7 @@ class Links extends Entities
 		}
 		$entity_ids = [];
 		foreach($links as $link) {
-			if ($link->to_entity_type == $entity_type && static::isLoadableId($link->to_entity_id)) {
+			if ($link->to_entity_type == $entity_type && static::isCurrentLink($link->to_entity_id)) {
 				$entity_ids[(int)$link->to_entity_id] = (int)$link->to_entity_id;
 			}
 		}
@@ -164,7 +164,7 @@ class Links extends Entities
 	 * @param mixed $id
 	 * @return bool
      */
-	protected static function isLoadableId($id): bool
+	protected static function isCurrentLink($id): bool
 	{
 		return is_numeric($id) && (int)$id > 0;
 	}
