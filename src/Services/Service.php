@@ -101,6 +101,13 @@ class Service
 			$query_args['with'] = join(',', $with);
 		}
 		if (is_array($elem_id)) {
+			// amoCRM ignores filter[id] without valid ids and returns all entities page by page
+			$elem_id = array_values(array_filter($elem_id, function($id) {
+				return !is_numeric($id) || (int)$id > 0;
+			}));
+			if (empty($elem_id)) {
+				return $this->createCollection();
+			}
 			return $this->filter(['id' => $elem_id], $with)->fetchAll();
 		} else {
 			$query = $this->instance->query('GET', $this->api_path . '/' . $elem_id);

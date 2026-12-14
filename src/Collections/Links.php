@@ -50,7 +50,7 @@ class Links extends Entities
 		$ids_by_catalog = [];
 		foreach($links as $link) {
 			$metadata = (array)$link->metadata;
-			if (empty($metadata['catalog_id'])) {
+			if (empty($metadata['catalog_id']) || !static::isLoadableId($link->to_entity_id)) {
 				continue;
 			}
 			$ids_by_catalog[$metadata['catalog_id']][]= $link->to_entity_id;
@@ -82,10 +82,14 @@ class Links extends Entities
 		}
 		$entity_ids = [];
 		foreach($links as $link) {
-			if ($link->to_entity_type == $entity_type) {
-				$entity_ids[]= $link->to_entity_id;
+			if ($link->to_entity_type == $entity_type && static::isLoadableId($link->to_entity_id)) {
+				$entity_ids[(int)$link->to_entity_id] = (int)$link->to_entity_id;
 			}
 		}
+		if (empty($entity_ids)) {
+			return false;
+		}
+		$entity_ids = array_values($entity_ids);
 		$instance = $first->service->instance;
 		$service = $instance->$entity_type();
 
@@ -151,5 +155,17 @@ class Links extends Entities
 			return false;
 		}
 		return true;
+	}
+
+    /**
+     * Can linked entity be loaded by id
+	 * amoCRM returns links with negative to_entity_id; such entity can't be loaded,
+	 * and filter[id] with only negative ids returns all account entities page by page
+	 * @param mixed $id
+	 * @return bool
+     */
+	protected static function isLoadableId($id): bool
+	{
+		return is_numeric($id) && (int)$id > 0;
 	}
 }
