@@ -10,7 +10,8 @@ use Ufee\AmoV4\Tests\Support\StubApiClient;
 use Ufee\AmoV4\Tests\TestCase;
 
 /**
- * amoCRM returns links with negative to_entity_id (e.g. 601 of 1329 company-to-leads links),
+ * amoCRM returns former links with negative to_entity_id (e.g. 601 of 1329 company-to-leads links:
+ * the lead was detached, its absolute id exists but has no such link anymore),
  * and filter[id] with only negative ids returns all account entities page by page:
  * such links must not be loaded.
  */

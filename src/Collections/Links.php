@@ -158,8 +158,8 @@ class Links extends Entities
 	}
 
     /**
-     * Can linked entity be loaded by id
-	 * amoCRM returns links with negative to_entity_id; such entity can't be loaded,
+     * Is link current: amoCRM also returns former links with negative to_entity_id
+	 * (entity was detached, the absolute id may still exist but is no longer linked),
 	 * and filter[id] with only negative ids returns all account entities page by page
 	 * @param mixed $id
 	 * @return bool
