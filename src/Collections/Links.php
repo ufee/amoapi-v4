@@ -53,14 +53,14 @@ class Links extends Entities
 			if (empty($metadata['catalog_id']) || !static::isCurrentLink($link->to_entity_id)) {
 				continue;
 			}
-			$ids_by_catalog[$metadata['catalog_id']][]= $link->to_entity_id;
+			$ids_by_catalog[$metadata['catalog_id']][(int)$link->to_entity_id] = (int)$link->to_entity_id;
 		}
 		$instance = $first->service->instance;
 		$elements = new CatalogElements();
 
 		foreach($ids_by_catalog as $catalog_id=>$entity_ids) {
 			$service = $instance->catalogElements($catalog_id);
-			$chunks = array_chunk($entity_ids, $service->getQueryArg('limit'));
+			$chunks = array_chunk(array_values($entity_ids), $service->getQueryArg('limit'));
 
 			foreach($chunks as $chunk_ids) {
 				$elements->merge($service->find($chunk_ids));

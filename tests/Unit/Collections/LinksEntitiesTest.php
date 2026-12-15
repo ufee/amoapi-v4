@@ -95,6 +95,27 @@ class LinksEntitiesTest extends TestCase
 		$this->assertSame([], $this->requests);
 	}
 
+	public function testCatalogElementIdsAreDeduplicatedAsInt(): void
+	{
+		$api = $this->stubApi();
+		$meta = (object) ['catalog_id' => 3];
+		$links = $this->links($api, [
+			['to_entity_id' => -5, 'to_entity_type' => 'catalog_elements', 'metadata' => $meta],
+			['to_entity_id' => '5', 'to_entity_type' => 'catalog_elements', 'metadata' => $meta],
+			['to_entity_id' => 5, 'to_entity_type' => 'catalog_elements', 'metadata' => $meta],
+			['to_entity_id' => 6, 'to_entity_type' => 'catalog_elements', 'metadata' => $meta],
+		]);
+		$api->pushResponse(200, ['_embedded' => (object) ['elements' => [
+			(object) ['id' => 5, 'name' => 'E5'],
+			(object) ['id' => 6, 'name' => 'E6'],
+		]]]);
+		$api->pushResponse(204, '');
+
+		$links->catalogElements();
+
+		$this->assertSame([5, 6], $this->requests[0]['filter']['id']);
+	}
+
 	public function testFindWithoutValidIdsDoesNotQueryApi(): void
 	{
 		$api = $this->stubApi();
